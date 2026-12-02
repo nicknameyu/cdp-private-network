@@ -1,4 +1,5 @@
 # Change log
+## v0.6.1-1 Image update
 
 ## v0.6.1 AWS and Azure
 - Azure security group update. Modify rules to allow internet access.
