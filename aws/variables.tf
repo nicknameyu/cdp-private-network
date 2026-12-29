@@ -50,69 +50,6 @@ variable "fw_name" {
   default = ""
 }
 
-# locals {
-#   // Subnet CIDR calculation
-#   core_vpc_masknum = tonumber(split("/", var.core_vpc.cidr)[1])
-#   core_subnets = {
-    
-#     core = {
-#         name = "coresubnet"
-#         cidr = cidrsubnet(var.core_vpc.cidr, 28 - local.core_vpc_masknum, 0)
-#         az_sn   = 0
-#     }
-#     nat = {
-#         name = "natsubnet"
-#         cidr = cidrsubnet(var.core_vpc.cidr, 28 - local.core_vpc_masknum, 1)
-#         az_sn   = 0
-#     }
-#     firewall = {
-#         name = "firewallsubnet"
-#         cidr = cidrsubnet(var.core_vpc.cidr, 28 - local.core_vpc_masknum, 2)
-#         az_sn   = 0
-#     }
-#     private = {
-#         name = "privatesubnet"
-#         cidr = cidrsubnet(var.core_vpc.cidr, 28 - local.core_vpc_masknum, 3)
-#         az_sn   = 0
-#     }
-#   }
-#   core_public_subnets = {
-#     subnet_1 = {
-#       name    = "pub_subnet_1"
-#       cidr    = cidrsubnet(var.core_vpc.cidr, 23 - local.core_vpc_masknum, 1)
-#       az_sn   = 0
-#     }
-#     subnet_2 = {
-#       name    = "pub_subnet_2"
-#       cidr    = cidrsubnet(var.core_vpc.cidr, 23 - local.core_vpc_masknum, 2)
-#       az_sn   = 1
-#     }
-#     subnet_3 = {
-#       name    = "pub_subnet_3"
-#       cidr    = cidrsubnet(var.core_vpc.cidr, 23 - local.core_vpc_masknum, 3)
-#       az_sn   = length(data.aws_availability_zones.available.names) > 2 ? 2:0
-#     }
-#   }
-#   cdp_vpc_masknum = tonumber(split("/", var.cdp_vpc.cidr)[1])
-#   cdp_subnets     = {
-#     subnet1 = {
-#         name    = "subnet1"
-#         cidr    = cidrsubnet(var.cdp_vpc.cidr, 23 - local.cdp_vpc_masknum, 0)
-#         az_sn   = 0
-#     }
-#     subnet2 = {
-#         name    = "subnet2"
-#         cidr    = cidrsubnet(var.cdp_vpc.cidr, 23 - local.cdp_vpc_masknum, 1)
-#         az_sn   = 1
-#     }
-#     subnet3 = {
-#         name    = "subnet3"
-#         cidr    = cidrsubnet(var.cdp_vpc.cidr, 23 - local.cdp_vpc_masknum, 2)
-#         az_sn   = length(data.aws_availability_zones.available.names) > 2 ? 2:0
-#     }
-#   }
-# }
-
 variable "ssh_key" {
   description = "The public key will be used to create an SSH public key in the instances. The RSA private key is used to decrypt the password created for the DNS server."
   type = object({
@@ -147,7 +84,7 @@ variable "create_cross_account_role" {
   default = false
   description = "A flag to control whether to create cross account role. When set to false, a existing role with the name `cross_account_role` must be provided."
 }
-variable "fw_domain_ep" {
+variable "firewall_https_endpoints" {
   # https://docs.cloudera.com/cdp-public-cloud/cloud/requirements-aws/topics/mc-outbound_access_requirements.html
   default = [
     # Cloudera CCMv2
@@ -311,7 +248,7 @@ variable "fw_domain_ep" {
 }
 
 locals {
-  fw_regional_domain_ep = [
+  firewall_https_regional_endpoints = [
     # https://docs.cloudera.com/cdp-public-cloud/cloud/requirements-aws/topics/mc-outbound_access_requirements.html#pnavId2
     # these are AWS regional service endpoint. Can be converted to VPC enpoints. 
     # these are not required when creating environment and datalake and datahub. They are required for EKS based data services.
@@ -330,10 +267,10 @@ locals {
     # "servicequotas.${var.region}.amazonaws.com",        # Firewall rule is recommended, not required base on testing result.
     # "pricing.${var.region}.amazonaws.com",              # Firewall rule is recommended, not required base on testing result.
   ]
-  fw_domain_ep = concat(var.fw_domain_ep, local.fw_regional_domain_ep)
+  firewall_https_endpoints = concat(var.firewall_https_endpoints, local.firewall_https_regional_endpoints)
 }
 
-variable "fw_http_ep" {
+variable "firewall_http_endpoints" {
   type = list(string)
   default = [     
     # Ubuntu update

@@ -110,18 +110,6 @@ variable "cdp_file_storage" {
   description = "The name of the file storage that could be used in Machine Learning."
   type = string
 }
-variable "custom_role_names" {
-  type = object({
-    dw                   = string
-    liftie               = string
-    datalake             = string
-    cmk                  = string
-    mkt_img              = string                // new added for RHEL8 Azure Market Image
-    dns_zone             = string
-  })
-  default = null
-}
-
 ########### Servers ############
 variable "create_win_client" {
   default = false
@@ -213,12 +201,6 @@ variable "custom_dns" {
 variable "owner" {
   type = string
   description = "A string representing the owner. Will be used as prefix of many parameters."
-}
-
-variable "public_env" {
-  type    = bool
-  default = false
-  description = "A switch to control the default route on the route tables. When set to false, the default route is pointed to firewall. Default to false."
 }
 
 variable "subscription_id" {
