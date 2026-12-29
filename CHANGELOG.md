@@ -1,4 +1,9 @@
 # Change log
+
+## V0.6.2 AWS and Azure
+- AWS Firewall rule: Use variable in this repo to replace the variable in the module repo.
+- Azure: remove custom role names as it is not required. 
+
 ## v0.6.1-1 Image update
 
 ## v0.6.1 AWS and Azure

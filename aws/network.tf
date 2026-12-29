@@ -80,6 +80,9 @@ module "hub-spoke" {
   firewall_name         = "${var.owner}-firewall"
   firewall_subnet_cidr  = local.core_subnets.firewall.cidr
 
+  firewall_https_endpoints = local.firewall_https_endpoints
+  firewall_http_endpoints  = var.firewall_http_endpoints
+
   ## DNS server
   ssh_key_name          = module.env_prerequisites.ssh_key_name
   ssh_private_key       = file(var.ssh_key.private_rsa_key_path)
